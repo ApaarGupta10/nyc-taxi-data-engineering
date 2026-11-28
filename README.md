@@ -1,7 +1,7 @@
 
 # NYC Taxi Trip Data Engineering & Analytics Platform
 
-An end-to-end data engineering and analytics project built using Python, PostgreSQL, SQL, and Pandas to ingest, process, validate, and analyze NYC Yellow Taxi trip data for January and February 2024.
+An end-to-end data engineering and analytics project built using Python, PostgreSQL, SQL, and Pandas to ingest, process, validate, and analyze NYC Yellow Taxi trip data for January, February and March 2024.
 
 The project demonstrates a structured data pipeline with automated ingestion, layered data processing, data quality monitoring, analytical SQL views, CSV exports, execution logging, and automated testing.
 
@@ -67,14 +67,18 @@ This project addresses these challenges by implementing a repeatable data engine
 
 **Data format:** Apache Parquet
 
-**Time period:** January 2024 – February 2024
+**Time period:** January 2024 – March 2024
 
 **Source files:**
 
-| Month | Source file |
-|---|---|
-| January 2024 | `yellow_tripdata_2024-01.parquet` |
-| February 2024 | `yellow_tripdata_2024-02.parquet` |
+
+| Month | Source file | Raw records |
+|---|---|---:|
+| January 2024 | `yellow_tripdata_2024-01.parquet` | 2,964,624 |
+| February 2024 | `yellow_tripdata_2024-02.parquet` | 3,007,526 |
+| March 2024 | `yellow_tripdata_2024-03.parquet` | 3,582,628 |
+| **Total** | | **9,554,778** |
+
 
 **Official dataset download links:**
 
@@ -88,7 +92,7 @@ This project addresses these challenges by implementing a repeatable data engine
 |---|---:|
 | January 2024 | 2,964,624 |
 | February 2024 | 3,007,526 |
-| **Total** | **5,972,150** |
+| **Total** | **9,554,778** |
 
 The pipeline preserves the original records in the raw layer, including records that may later be excluded from analytical calculations.
 
@@ -448,7 +452,7 @@ Never publish your real database credentials.
 
 ### Step 5: Download the Dataset
 
-Download the January and February 2024 Yellow Taxi Parquet files from the official TLC source.
+Download the January, February and March 2024 Yellow Taxi Parquet files from the official TLC source.
 
 Place them in:
 
@@ -492,13 +496,13 @@ Total exported data rows: **79**
 
 | Metric | Result |
 |---|---:|
-| Source months processed | 2 |
-| Total raw records | 5,972,150 |
+| Source months processed | 3 |
+| Total raw records | 9,554,778 |
 | January raw records | 2,964,624 |
 | February raw records | 3,007,526 |
 | January analytics-eligible records | 2,964,550 |
 | February analytics-eligible records | 3,007,504 |
-| Combined analytics-eligible records | 5,972,054 |
+| Combined analytics-eligible records | 9,554,542 |
 | CSV files generated | 3 |
 | Total CSV data rows | 79 |
 | Automated tests passed | 6 / 6 |
