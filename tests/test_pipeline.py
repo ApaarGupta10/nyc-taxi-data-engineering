@@ -72,28 +72,86 @@ def test_raw_monthly_record_counts(engine):
     for source_file, expected_count in EXPECTED_MONTHLY_ROWS.items():
         assert actual_counts.get(source_file) == expected_count
 
+
+
 def test_analytics_monthly_record_counts(engine):
     with engine.connect() as connection:
-        result = connection.execute(
+        raw_result = connection.execute(
             text("""
-                SELECT source_file,
-                       COUNT(*) AS total_rows,
-                       COUNT(*) FILTER (
-                           WHERE eligible_for_trip_analytics
-                       ) AS eligible_rows
+                SELECT source_file, COUNT(*) AS total_rows
+                FROM raw.yellow_taxi_trips
+                GROUP BY source_file
+            """)
+        ).all()
+
+        staging_result = connection.execute(
+            text("""
+                SELECT
+                    source_file,
+                    COUNT(*) AS total_rows,
+                    COUNT(*) FILTER (
+                        WHERE is_source_month_pickup
+                          AND is_valid_duration
+                          AND is_valid_distance
+                    ) AS eligible_rows
+                FROM staging.yellow_taxi_trips
+                GROUP BY source_file
+            """)
+        ).all()
+
+        analytics_result = connection.execute(
+            text("""
+                SELECT
+                    source_file,
+                    COUNT(*) AS total_rows,
+                    COUNT(*) FILTER (
+                        WHERE eligible_for_trip_analytics
+                    ) AS eligible_rows
                 FROM analytics.yellow_taxi_trips
                 GROUP BY source_file
             """)
         ).all()
-    actual_counts = {
+
+    raw_counts = {
+        row.source_file: row.total_rows
+        for row in raw_result
+    }
+
+    staging_counts = {
         row.source_file: (row.total_rows, row.eligible_rows)
-        for row in result
+        for row in staging_result
     }
-    expected = {
-        "yellow_tripdata_2024-01.parquet": (2964624, 2964550),
-        "yellow_tripdata_2024-02.parquet": (3007526, 3007504),
+
+    analytics_counts = {
+        row.source_file: (row.total_rows, row.eligible_rows)
+        for row in analytics_result
     }
-    assert actual_counts == expected
+
+    assert raw_counts, "No source files found in raw table"
+    assert set(raw_counts) == set(staging_counts), (
+        "Raw and staging source files do not match"
+    )
+    assert set(raw_counts) == set(analytics_counts), (
+        "Raw and analytics source files do not match"
+    )
+
+    for source_file, raw_total in raw_counts.items():
+        staging_total, staging_eligible = staging_counts[source_file]
+        analytics_total, analytics_eligible = analytics_counts[source_file]
+
+        assert raw_total == staging_total, (
+            f"Raw/staging row count mismatch for {source_file}"
+        )
+
+        assert staging_total == analytics_total, (
+            f"Staging/analytics row count mismatch for {source_file}"
+        )
+
+        assert staging_eligible == analytics_eligible, (
+            f"Eligible row count mismatch for {source_file}"
+        )
+
+
 
 def test_latest_pipeline_run_successful(engine):
     with engine.connect() as connection:
