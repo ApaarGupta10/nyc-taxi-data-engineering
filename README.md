@@ -155,6 +155,29 @@ A quality check can report failed records even when its configured threshold has
 
 The latest pipeline execution completed successfully, with the missing passenger count metric exceeding its configured 5% threshold. This result is recorded for monitoring rather than being treated as an automatic pipeline failure.
 
+
+## Distance Quality Analysis
+
+An additional distance-quality indicator is implemented in the analytics layer.
+
+The `is_plausible_distance` flag classifies trips with distances greater than 0 and up to 30 miles as plausible. Trips with zero, negative, or greater-than-30-mile distances are flagged.
+
+The 30-mile cutoff is a project-defined analytical assumption, not an official TLC rule.
+
+### Q1 2024 findings
+
+- Eligible trips: 9,554,542
+- Plausible distance trips: 9,330,610
+- Flagged distance trips: 223,932
+- Original average positive trip distance: 4.14 miles
+- Cleaned average trip distance: 3.27 miles
+- Median positive trip distance: 1.74 miles
+
+The project preserves original records and existing trip eligibility rules. Cleaned distance metrics are calculated separately and used for selected dashboard analyses.
+
+The Streamlit dashboard compares original and cleaned hourly trip-distance averages to demonstrate the impact of extreme values.
+
+
 ## 10. Automated Testing
 
 The project uses Pytest to validate important pipeline components.

@@ -29,7 +29,8 @@ INSERT INTO analytics.yellow_taxi_trips (
     negative_distance,
     negative_fare,
     negative_total,
-    eligible_for_trip_analytics
+    eligible_for_trip_analytics,
+    is_plausible_distance
 )
 SELECT
     vendor_id,
@@ -58,7 +59,8 @@ SELECT
     trip_distance < 0,
     fare_amount < 0,
     total_amount < 0,
-    is_source_month_pickup AND is_valid_duration AND is_valid_distance
+    is_source_month_pickup AND is_valid_duration AND is_valid_distance,
+    (trip_distance > 0 AND trip_distance <= 30)
 FROM staging.yellow_taxi_trips;
 COMMIT;
 ANALYZE analytics.yellow_taxi_trips;

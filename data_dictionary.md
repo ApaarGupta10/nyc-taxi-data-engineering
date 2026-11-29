@@ -38,3 +38,32 @@ Dataset: Yellow Taxi Trip Records, January–March 2024.
 - The CSV files are generated automatically by the analytics export process.
 - The datasets are intended for reporting and visualization in Power BI.
 - Recorded trip totals should not be interpreted as operator net profit.
+
+
+## 4. Trip Distance Quality
+
+The analytics table includes an additional quality flag:
+
+| Column | Description |
+|---|---|
+| `is_plausible_distance` | TRUE when trip distance is greater than 0 and less than or equal to 30 miles |
+
+### Analytical rule
+
+- Distances greater than 0 and up to 30 miles are classified as plausible.
+- Zero and negative distances are flagged.
+- Distances above 30 miles are flagged as potential outliers.
+- The 30-mile threshold is a project-defined analytical assumption, not an official NYC TLC validity standard.
+
+### Q1 2024 findings
+
+| Metric | Result |
+|---|---:|
+| Eligible trips | 9,554,542 |
+| Plausible distance trips | 9,330,610 |
+| Flagged distance trips | 223,932 |
+| Original average positive distance | 4.14 miles |
+| Cleaned average distance | 3.27 miles |
+| Median positive distance | 1.74 miles |
+
+The original trip records and eligibility rules are preserved. The cleaned distance metric is used separately for selected distance analyses.
