@@ -1,370 +1,231 @@
+# NYC Taxi Data Engineering & Analytics Platform
 
-# NYC Taxi Trip Data Engineering & Analytics Platform
-
-An end-to-end data engineering and analytics project built using Python, PostgreSQL, SQL, and Pandas to ingest, process, validate, and analyze NYC Yellow Taxi trip data for January, February and March 2024.
-
-The project demonstrates a structured data pipeline with automated ingestion, layered data processing, data quality monitoring, analytical SQL views, CSV exports, execution logging, and automated testing.
-
----
+An end-to-end data engineering and analytics project built using Python, PostgreSQL, SQL, and Power BI. The project processes NYC Yellow Taxi trip records for Q1 2024, implements data quality checks, creates analytical views, and delivers interactive business intelligence dashboards.
 
 ## 1. Project Overview
 
-The NYC Taxi Trip Data Engineering & Analytics Platform is designed to transform raw NYC Yellow Taxi trip records into structured and analytics-ready datasets.
+This project demonstrates an end-to-end data engineering workflow using the official NYC Taxi and Limousine Commission (TLC) Yellow Taxi Trip Records.
 
-The project uses monthly Parquet files published by the New York City Taxi and Limousine Commission (TLC). These files contain detailed trip-level information, including pickup and drop-off timestamps, passenger counts, trip distances, payment types, fare amounts, and total trip charges.
+The pipeline ingests monthly Parquet files, loads raw data into PostgreSQL, transforms and validates records, generates analytical datasets, and exports results for visualization in Power BI.
 
-The pipeline processes the source data through multiple stages:
-
-1. Extract monthly Parquet files.
-2. Load raw records into PostgreSQL.
-3. Transform raw records into a staging layer.
-4. Apply data quality flags and validation rules.
-5. Populate an analytics-ready database table.
-6. Generate analytical SQL views.
-7. Export analytical results into CSV files.
-8. Validate exported datasets.
-9. Execute automated data quality checks.
-10. Record pipeline execution status and logs.
-
-The final outputs are structured datasets that can be used for further analysis and visualization in Power BI.
+**Coverage:** January–March 2024 (Q1 2024)
 
 ## 2. Business Problem
 
-Transportation datasets often contain millions of records collected across different periods, with inconsistent, missing, or invalid values.
+Taxi trip data contains millions of records with information about pickup and drop-off times, trip distances, fares, passenger counts, and payment details.
 
-Working directly with raw data makes analytical reporting difficult because:
+Analyzing this data can help identify:
+- Peak taxi demand hours.
+- Differences in demand across weekdays.
+- Revenue patterns across weekdays and weekends.
+- Variations in average trip distance.
+- Revenue trends throughout the day.
 
-- Source files may contain millions of records.
-- Data can contain missing passenger counts.
-- Pickup and drop-off timestamps may be invalid.
-- Trip distances and monetary values may contain unusual or negative values.
-- Records may have pickup dates outside their expected source month.
-- Repeated ingestion can create duplicate records.
-- Analytical reporting requires consistent and validated datasets.
-
-This project addresses these challenges by implementing a repeatable data engineering workflow that separates raw ingestion, data transformation, data quality monitoring, and analytical processing.
+The project builds a structured data pipeline to turn raw trip records into reliable analytical datasets and business insights.
 
 ## 3. Project Objectives
 
-- Build a multi-month automated data ingestion pipeline.
-- Process large Parquet datasets efficiently using batch-based loading.
-- Store raw data in PostgreSQL while preserving source information.
-- Implement separate raw, staging, analytics, and metadata schemas.
-- Create reusable SQL transformations.
-- Implement record-level data quality indicators.
-- Monitor data quality against configurable thresholds.
-- Develop analytical views for demand and revenue analysis.
-- Automate CSV exports and output validation.
-- Implement centralized logging and pipeline execution tracking.
-- Build automated tests to validate database connectivity, record counts, pipeline execution, and exports.
-- Prepare analytics-ready outputs for Power BI integration.
+- Build a repeatable data ingestion pipeline.
+- Process large Parquet datasets efficiently.
+- Store raw and transformed data in PostgreSQL.
+- Implement data validation and quality monitoring.
+- Create analytical SQL views.
+- Automate CSV exports.
+- Validate pipeline outputs using automated tests.
+- Build interactive Power BI dashboards.
 
 ## 4. Dataset Information
 
-**Source:** NYC Taxi and Limousine Commission (TLC) Trip Record Data
+**Source:** NYC Taxi and Limousine Commission (TLC)
 
 **Dataset:** Yellow Taxi Trip Records
 
-**Data format:** Apache Parquet
+**Period:** January–March 2024
 
-**Time period:** January 2024 – March 2024
+Official monthly datasets:
 
-**Source files:**
+- [January 2024](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet)
+- [February 2024](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-02.parquet)
+- [March 2024](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-03.parquet)
 
+### Monthly Record Counts
 
-| Month | Source file | Raw records |
-|---|---|---:|
-| January 2024 | `yellow_tripdata_2024-01.parquet` | 2,964,624 |
-| February 2024 | `yellow_tripdata_2024-02.parquet` | 3,007,526 |
-| March 2024 | `yellow_tripdata_2024-03.parquet` | 3,582,628 |
-| **Total** | | **9,554,778** |
+| Month | Raw Records | Analytics-Eligible Records |
+|---|---:|---:|
+| January 2024 | 2,964,624 | 2,964,550 |
+| February 2024 | 3,007,526 | 3,007,504 |
+| March 2024 | 3,582,628 | 3,582,488 |
+| **Q1 Total** | **9,554,778** | **9,554,542** |
 
-
-**Official dataset download links:**
-
-- [January 2024 Yellow Taxi Data](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet)
-- [February 2024 Yellow Taxi Data](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-02.parquet)
-- [NYC TLC Trip Record Data Portal](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
-
-### Dataset Record Counts
-
-| Source file | Total records |
-|---|---:|
-| January 2024 | 2,964,624 |
-| February 2024 | 3,007,526 |
-| **Total** | **9,554,778** |
-
-The pipeline preserves the original records in the raw layer, including records that may later be excluded from analytical calculations.
+The raw record count and analytics-eligible record count represent different stages of processing.
 
 ## 5. Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python 3.12 | Pipeline orchestration and data processing |
-| PostgreSQL 18 | Relational database and data storage |
-| SQL | Data transformation and analytical queries |
-| Pandas | Analytical data handling and CSV exports |
-| PyArrow | Efficient Parquet reading and batch processing |
-| Psycopg | PostgreSQL database connectivity and bulk loading |
-| SQLAlchemy | Database engine and connection management |
-| Python-dotenv | Environment variable and database configuration management |
+| Python 3.12 | Data ingestion and pipeline orchestration |
+| Pandas | Data processing and analysis |
+| PyArrow | Parquet file processing |
+| PostgreSQL 18 | Database storage |
+| SQL | Data transformation and analytical views |
+| Psycopg | PostgreSQL connectivity and bulk loading |
+| SQLAlchemy | Database integration |
+| Python-dotenv | Environment configuration |
 | Pytest | Automated testing |
-| DBeaver | Database administration and SQL execution |
+| DBeaver | Database management |
+| Power BI Desktop | Interactive dashboards |
+| Git and GitHub | Version control and project hosting |
 | Visual Studio Code | Development environment |
-| Git | Version control |
 
 ## 6. Data Architecture
 
-The project follows a layered database architecture using four PostgreSQL schemas.
+The project follows a layered data architecture:
 
-### Raw Layer — `raw`
+**NYC TLC Parquet Files → Python Ingestion → PostgreSQL Raw Layer → Staging Layer → Analytics Layer → CSV Exports → Power BI**
 
-The raw layer stores records loaded directly from the source Parquet files.
+### Database Schemas
 
-Key characteristics:
-
-- Preserves source trip records.
-- Retains the original source-file reference.
-- Stores ingestion timestamp information.
-- Supports batch-based loading.
-- Prevents successful source files from being loaded repeatedly.
-
-Main table:
-
-`raw.yellow_taxi_trips`
-
-### Staging Layer — `staging`
-
-The staging layer transforms raw records and introduces validation indicators.
-
-Key responsibilities:
-
-- Refreshes data from the raw layer.
-- Identifies records whose pickup dates fall outside the source month.
-- Identifies invalid trip durations.
-- Identifies invalid trip distances.
-- Flags negative fare and total amounts.
-- Preserves records for downstream quality analysis.
-
-Main table:
-
-`staging.yellow_taxi_trips`
-
-### Analytics Layer — `analytics`
-
-The analytics layer contains structured records and indicators designed for analytical processing.
-
-Key responsibilities:
-
-- Stores transformed trip records.
-- Identifies missing passenger counts.
-- Flags invalid trip durations.
-- Flags zero and negative trip distances.
-- Flags negative fare and total amounts.
-- Identifies records eligible for trip analytics.
-
-Main table:
-
-`analytics.yellow_taxi_trips`
-
-The eligibility indicator is based on source-month pickup validity, trip-duration validity, and trip-distance validity.
-
-### Metadata Layer — `metadata`
-
-The metadata layer maintains pipeline execution and data quality information.
-
-It supports:
-
-- Pipeline execution history.
-- Source-file load history.
-- Data quality rule definitions.
-- Data quality execution results.
-- Pipeline run status and exported-row tracking.
-
----
+| Schema | Purpose |
+|---|---|
+| `raw` | Stores ingested source records |
+| `staging` | Applies validation flags and prepares records |
+| `analytics` | Stores analytics-ready records and reporting views |
+| `metadata` | Tracks pipeline execution and data quality results |
 
 ## 7. Pipeline Workflow
 
-The master pipeline coordinates the complete workflow through Python modules.
+The master pipeline is executed through:
 
-### Step 1: Data Ingestion
+```cmd
+python -m scripts.run_pipeline
+```
 
-- Discovers monthly Parquet files in the raw data directory.
-- Reads source files using PyArrow.
-- Processes records in batches of 25,000.
-- Loads data into PostgreSQL using Psycopg COPY.
-- Records successful file loads in metadata.
-- Skips files already loaded successfully.
+The workflow consists of the following stages:
 
-### Step 2: Staging Transformation
+1. **Ingestion:** Discovers and processes monthly Parquet files.
+2. **Bulk Loading:** Loads records into PostgreSQL using PyArrow batches and PostgreSQL COPY.
+3. **Duplicate Protection:** Uses ingestion metadata to prevent unnecessary reloading of previously processed files.
+4. **Staging Transformation:** Applies validation flags and prepares source records.
+5. **Analytics Transformation:** Identifies records eligible for trip analytics.
+6. **Analytical Aggregation:** Refreshes SQL reporting views.
+7. **CSV Export:** Exports analytical datasets into the processed data directory.
+8. **Export Validation:** Checks generated files, expected row counts, and column names.
+9. **Data Quality Monitoring:** Evaluates quality metrics and records results.
+10. **Pipeline Logging:** Records execution status and processing information.
 
-The staging transformation refreshes the staging table from raw data.
+## 8. Analytical SQL Views
 
-It derives source-month information from the source filename and evaluates validation conditions.
+The project generates three primary analytical views.
 
-Examples of staging indicators include:
+| View | Description | Expected Rows |
+|---|---|---:|
+| `analytics.v_hourly_demand` | Taxi demand by pickup hour | 24 |
+| `analytics.v_weekday_demand` | Taxi demand by weekday | 7 |
+| `analytics.v_weekday_weekend_revenue` | Revenue metrics by weekday/weekend and pickup hour | 48 |
 
-- `is_source_month_pickup`
-- `is_valid_duration`
-- `is_valid_distance`
-- `is_nonnegative_total`
-- `is_nonnegative_fare`
-
-### Step 3: Analytics Transformation
-
-The analytics transformation refreshes the analytics table using staging records.
-
-It creates analytical quality indicators such as:
-
-- `missing_passenger_count`
-- `invalid_duration`
-- `zero_distance`
-- `negative_distance`
-- `negative_fare`
-- `negative_total`
-- `eligible_for_trip_analytics`
-
-### Step 4: Analytical SQL Views
-
-The pipeline uses SQL views to organize demand and revenue metrics for downstream analysis.
-
-### Step 5: CSV Export
-
-The Python analytics module queries the analytical views and exports their results into the processed data directory.
-
-### Step 6: Export Validation
-
-The pipeline validates:
-
-- File existence.
-- Expected row counts.
-- Expected column names.
-
-### Step 7: Data Quality Monitoring
-
-Automated quality checks evaluate selected indicators and compare actual percentages with configured thresholds.
-
-### Step 8: Pipeline Execution Tracking
-
-The master pipeline records execution status, timestamps, and exported-row totals in the metadata layer.
-
----
-
-## 8. Analytical Views
-
-The project currently contains three analytical SQL views.
-
-### 8.1 Hourly Demand — `analytics.v_hourly_demand`
-
-Analyzes trip demand across the 24 hours of the day.
-
-Output includes hourly trip counts and associated demand metrics.
-
-Exported file:
-
-`hourly_demand.csv`
-
-Expected records: 24
-
-### 8.2 Weekday Demand — `analytics.v_weekday_demand`
-
-Analyzes demand by day of the week.
-
-Provides a weekday-level view of trip activity.
-
-Exported file:
-
-`weekday_demand.csv`
-
-Expected records: 7
-
-### 8.3 Weekday vs Weekend Revenue — `analytics.v_weekday_weekend_revenue`
-
-Compares recorded trip revenue between weekday and weekend periods, organized by hour.
-
-The revenue view excludes records with negative total amounts.
-
-Exported file:
-
-`weekday_weekend_revenue.csv`
-
-Expected records: 48
-
-**Note:** Recorded trip totals represent trip charges in the source data. They should not be interpreted as taxi operator net profit.
-
----
+These views support the reporting and visualization requirements of the Power BI dashboard.
 
 ## 9. Data Quality Framework
 
-The project implements automated data quality checks using SQL indicators and Python-based monitoring.
+The pipeline includes data quality monitoring to evaluate important trip-data conditions.
 
-The checks evaluate:
+The checks include:
 
-| Data quality check | Description |
-|---|---|
-| Missing passenger count | Identifies records without a passenger count |
-| Invalid trip duration | Identifies drop-off timestamps earlier than pickup timestamps |
-| Negative fare | Identifies negative fare amounts |
-| Negative total | Identifies negative total amounts |
-| Zero trip distance | Identifies trips with zero recorded distance |
-| Negative trip distance | Identifies negative recorded distances |
+- Missing passenger counts.
+- Invalid trip durations.
+- Zero trip distances.
+- Negative trip distances.
+- Negative fare amounts.
+- Negative total amounts.
 
-### Data Quality Thresholds
+### Latest Recorded Data Quality Results
 
-| Check | Threshold |
-|---|---:|
-| Missing passenger count | 5.00% |
-| Invalid trip duration | 0.01% |
-| Negative fare | 1.50% |
-| Negative total | 1.50% |
-| Zero trip distance | 2.50% |
-| Negative trip distance | 0.01% |
+| Quality Check | Failed Records | Observed Percentage |
+|---|---:|---:|
+| Missing Passenger Count | 751,962 | 7.8700% |
+| Invalid Trip Duration | 180 | 0.0019% |
+| Negative Fare | 136,567 | 1.4293% |
+| Negative Total Amount | 115,895 | 1.2130% |
+| Zero Trip Distance | 215,764 | 2.2582% |
+| Negative Trip Distance | 0 | 0.0000% |
 
-The framework records:
+Quality thresholds are configured in the data quality monitoring logic.
 
-- Records checked.
-- Failed record counts.
-- Actual failure percentage.
-- Configured threshold percentage.
-- Threshold breach status.
-- Check execution status.
+A quality check can report failed records even when its configured threshold has not been exceeded. Threshold warnings are tracked separately from the presence of failed records.
 
-The pipeline is designed to continue when a quality threshold is exceeded, while recording the issue for investigation.
-
----
+The latest pipeline execution completed successfully, with the missing passenger count metric exceeding its configured 5% threshold. This result is recorded for monitoring rather than being treated as an automatic pipeline failure.
 
 ## 10. Automated Testing
 
-The project includes a Pytest test suite.
+The project uses Pytest to validate important pipeline components.
 
-The current test suite validates:
+Run the test suite using:
 
-1. Database connectivity.
-2. Existence of required database tables.
-3. Monthly raw record counts.
-4. Monthly analytics record counts.
-5. Latest pipeline execution status.
-6. Existence of analytics CSV exports.
-
-Run the tests using:
-
-```bash
+```cmd
 python -m pytest tests -v
 ```
 
-**Latest test result:**
+The current test suite includes six tests:
 
-`6 passed`
+1. Database connection validation.
+2. Required database table validation.
+3. Raw monthly record count validation.
+4. Raw, staging, and analytics record consistency validation.
+5. Latest pipeline execution status validation.
+6. CSV export existence validation.
 
----
+**Latest recorded test result: 6 passed.**
 
-## 11. Project Directory Structure
+## 11. Power BI Dashboard
+
+The project includes a three-page Power BI dashboard covering Q1 2024.
+
+### Page 1 — Executive Overview
+
+Provides a high-level summary of taxi operations.
+
+Key metrics:
+- Total Trips.
+- Total Revenue.
+- Average Revenue per Trip.
+- Average Trip Distance.
+
+Visualizations:
+- Hourly Taxi Trip Demand.
+- Taxi Trip Demand by Weekday.
+- Average Revenue per Trip: Weekday vs Weekend.
+
+### Page 2 — Revenue Analysis
+
+Focuses on revenue patterns across weekdays and weekends.
+
+Key metrics:
+- Total Revenue.
+- Average Revenue per Trip.
+- Eligible Revenue Trips.
+
+Visualizations:
+- Average Daily Revenue: Weekday vs Weekend.
+- Average Revenue per Trip by Pickup Hour, comparing weekdays and weekends.
+
+### Page 3 — Trip Distance & Revenue Analysis
+
+Examines trip distance patterns and revenue differences.
+
+Key metric:
+- Average Trip Distance.
+
+Visualizations:
+- Average Trip Distance by Pickup Hour.
+- Average Trip Distance by Weekday.
+- Average Revenue per Trip: Weekday vs Weekend.
+
+## 12. Project Directory Structure
 
 ```text
 nyc-taxi-data-engineering/
 │
 ├── config/
-│
 ├── data/
 │   ├── raw/
 │   │   └── yellow_taxi/
@@ -391,150 +252,134 @@ nyc-taxi-data-engineering/
 │
 ├── .env
 ├── .gitignore
-└── README.md
+├── requirements.txt
+├── README.md
+└── data_dictionary.md
 ```
-
-The `.env` file contains local database configuration and must not be committed to version control.
-
----
-
-## 12. Setup and Execution
-
-### Prerequisites
-
-- Python 3.12
-- PostgreSQL
-- DBeaver or another PostgreSQL client
-- Git
-
-### Step 1: Clone the Repository
-
-```bash
-git clone <your-github-repository-url>
-cd nyc-taxi-data-engineering
-```
-
-### Step 2: Create a Virtual Environment
-
-```bash
-python -m venv .venv
-```
-
-Activate it on Windows CMD:
-
-```cmd
-.venv\Scripts\activate
-```
-
-### Step 3: Install Dependencies
-
-```bash
-pip install pandas pyarrow "psycopg[binary]" sqlalchemy python-dotenv requests tqdm pytest
-```
-
-### Step 4: Create the PostgreSQL Database
-
-Create a database named:
-
-`nyc_taxi_db`
-
-Configure your local connection details using a `.env` file.
-
-Example format:
-
-```env
-DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/nyc_taxi_db
-```
-
-Replace the placeholder with your actual database password.
-
-Never publish your real database credentials.
-
-### Step 5: Download the Dataset
-
-Download the January, February and March 2024 Yellow Taxi Parquet files from the official TLC source.
-
-Place them in:
-
-`data/raw/yellow_taxi/`
-
-### Step 6: Run the Master Pipeline
-
-From the project root:
-
-```bash
-python -m scripts.run_pipeline
-```
-
-### Step 7: Run Automated Tests
-
-```bash
-python -m pytest tests -v
-```
-
----
 
 ## 13. Generated Outputs
 
-The pipeline generates the following analytics files:
+The pipeline generates the following analytical CSV files:
 
-| Output file | Records | Purpose |
-|---|---:|---|
-| `hourly_demand.csv` | 24 | Hourly trip demand |
-| `weekday_demand.csv` | 7 | Demand by weekday |
-| `weekday_weekend_revenue.csv` | 48 | Weekday/weekend revenue comparison |
+| File | Description | Rows |
+|---|---|---:|
+| `hourly_demand.csv` | Hourly taxi demand | 24 |
+| `weekday_demand.csv` | Weekday taxi demand | 7 |
+| `weekday_weekend_revenue.csv` | Weekday/weekend revenue analysis | 48 |
+| **Total** | | **79** |
 
-All generated files are stored in:
+Generated CSV files are stored in:
 
-`data/processed/`
+```text
+data/processed/
+```
 
-Total exported data rows: **79**
-
----
+The raw Parquet files, generated data, logs, and environment configuration are excluded from Git using `.gitignore`.
 
 ## 14. Current Project Results
 
 | Metric | Result |
 |---|---:|
-| Source months processed | 3 |
-| Total raw records | 9,554,778 |
-| January raw records | 2,964,624 |
-| February raw records | 3,007,526 |
-| January analytics-eligible records | 2,964,550 |
-| February analytics-eligible records | 3,007,504 |
-| Combined analytics-eligible records | 9,554,542 |
-| CSV files generated | 3 |
-| Total CSV data rows | 79 |
+| Reporting period | Q1 2024 |
+| Monthly source files | 3 |
+| Total raw records processed | 9,554,778 |
+| Analytics-eligible records | 9,554,542 |
+| Analytical SQL views | 3 |
+| CSV exports | 3 |
+| Total exported data rows | 79 |
 | Automated tests passed | 6 / 6 |
-| Latest master pipeline run | SUCCESS |
+| Latest recorded master pipeline run | SUCCESS |
 
-The analytics-eligible record count reflects the project's current eligibility rules, not a claim that every other source record is unusable for all possible analyses.
+## 15. Setup and Execution
 
----
+### Prerequisites
 
-## 15. Future Enhancements
+- Python 3.12
+- PostgreSQL
+- DBeaver (optional, for database management)
+- Git
+- Power BI Desktop (for dashboard visualization)
 
-Potential future improvements include:
+### Step 1 — Clone the Repository
 
-- Integrating Power BI dashboards.
-- Adding more months of NYC taxi trip data.
-- Introducing incremental processing for new monthly files.
-- Adding automated pipeline scheduling.
-- Implementing more detailed data profiling.
-- Adding geographic demand analysis using pickup and drop-off locations.
-- Introducing cloud-based data storage and orchestration.
-- Adding CI/CD testing through GitHub Actions.
+```cmd
+git clone https://github.com/ApaarGupta10/nyc-taxi-data-engineering.git
+cd nyc-taxi-data-engineering
+```
 
----
+### Step 2 — Create a Virtual Environment
 
-## 16. Acknowledgements
+```cmd
+python -m venv .venv
+.venv\Scripts\activate
+```
 
-Dataset provided by the New York City Taxi and Limousine Commission (TLC).
+### Step 3 — Install Dependencies
 
-Official source: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+```cmd
+pip install -r requirements.txt
+```
 
----
+### Step 4 — Configure Database Credentials
+
+Create a `.env` file in the project root and configure the PostgreSQL connection.
+
+Example:
+
+```env
+DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/nyc_taxi_db
+```
+
+Replace `YOUR_PASSWORD` with your local PostgreSQL password.
+
+Do not commit `.env` or expose database credentials.
+
+### Step 5 — Prepare the Database
+
+Create the `nyc_taxi_db` database in PostgreSQL and configure the required schemas and tables using the project's database setup scripts and SQL definitions.
+
+### Step 6 — Download Source Data
+
+Download the January, February, and March 2024 Yellow Taxi Parquet files from the official TLC links in the Dataset Information section.
+
+Place the files in:
+
+```text
+data/raw/yellow_taxi/
+```
+
+### Step 7 — Execute the Pipeline
+
+From the project root:
+
+```cmd
+python -m scripts.run_pipeline
+```
+
+### Step 8 — Run Automated Tests
+
+```cmd
+python -m pytest tests -v
+```
+
+## 16. Future Enhancements
+
+Potential improvements include:
+
+- Extending the analysis to additional quarters and years.
+- Adding more detailed geographical and payment-type analysis.
+- Implementing automated pipeline scheduling.
+- Deploying the database and pipeline to a cloud environment.
+- Adding more advanced analytical metrics and reporting.
+
+## 17. Acknowledgements
+
+Dataset provided by the [New York City Taxi and Limousine Commission (TLC)](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page).
 
 ## Author
 
-Developed as an end-to-end data engineering and analytics portfolio project.
+**Apaar Gupta**
+
+GitHub: [ApaarGupta10](https://github.com/ApaarGupta10)
+
+Project Repository: [NYC Taxi Data Engineering & Analytics](https://github.com/ApaarGupta10/nyc-taxi-data-engineering)

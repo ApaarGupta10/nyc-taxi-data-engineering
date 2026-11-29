@@ -1,0 +1,11 @@
+NYC TAXI BUSINESS INSIGHTS - Q1 2024
+=============================================
+Peak demand hour: 18:00 (690,926 trips)
+Lowest demand hour: 04:00 (58,113 trips)
+Busiest weekday: Thursday  (1,543,762 trips)
+Quietest weekday: Monday    (1,132,103 trips)
+Highest weekday revenue per trip: 04:00 ($37.36)
+Highest weekend revenue per trip: 05:00 ($38.11)
+
+Note: Revenue refers to recorded trip total amounts,
+not operator profit.
